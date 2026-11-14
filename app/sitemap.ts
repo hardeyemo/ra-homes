@@ -11,6 +11,7 @@ const STATIC_ROUTES = [
   "/properties",
   "/houses-for-sale-in-ilorin",
   "/land-for-sale-in-ilorin",
+  "/property-in-ilorin",
   "/about",
   "/agents",
   "/contact",

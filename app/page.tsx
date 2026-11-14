@@ -78,6 +78,7 @@ export default async function HomePage({ searchParams }: { searchParams?: { prop
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm sm:mt-6">
               <Link href="/houses-for-sale-in-ilorin" className="font-semibold text-parchment/80 underline decoration-gold/70 underline-offset-4 hover:text-gold">Houses for sale in Ilorin</Link>
               <Link href="/land-for-sale-in-ilorin" className="font-semibold text-parchment/80 underline decoration-gold/70 underline-offset-4 hover:text-gold">Land for sale in Ilorin</Link>
+              <Link href="/property-in-ilorin" className="font-semibold text-parchment/80 underline decoration-gold/70 underline-offset-4 hover:text-gold">Property in Ilorin</Link>
             </div>
           </div>
           <div className="border-t border-parchment/10 bg-parchment/5 p-6 sm:p-12 lg:border-l lg:border-t-0">

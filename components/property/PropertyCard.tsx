@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Heart, Bed, Bath, Square, MapPin, Building2 } from "lucide-react";
+import { ArrowRight, Heart, Bed, Bath, MapPin, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSavedPropertiesStore } from "@/store/savedPropertiesStore";
-import { formatNewListingLabel, formatPrice, formatNumber, formatPropertyLocation } from "@/lib/utils";
+import { formatNewListingLabel, formatPrice, formatPropertyLocation } from "@/lib/utils";
 import type { Property } from "@/types/property";
 
 export const PropertyCard = ({ property, priority = false }: { property: Property; priority?: boolean }) => {
@@ -16,8 +16,6 @@ export const PropertyCard = ({ property, priority = false }: { property: Propert
   const isSaved = useSavedPropertiesStore((s) => s.isSaved(property.id));
   const setSaved = useSavedPropertiesStore((s) => s.setSaved);
   const location = formatPropertyLocation(property);
-  const isLand = property.propertyType === "LAND";
-  const landSize = property.landSize || (property.lotSqft ? `${formatNumber(property.lotSqft)} sqft` : null);
   const newListingLabel = formatNewListingLabel(property.createdAt);
   const propertyTypeLabel = property.propertyType
     .replaceAll("_", " ")
@@ -79,7 +77,15 @@ export const PropertyCard = ({ property, priority = false }: { property: Propert
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sage">{propertyTypeLabel}</p>
+            <p className="flex flex-wrap items-center gap-x-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sage">
+              <span className="whitespace-nowrap">{propertyTypeLabel}</span>
+              {property.propertyType !== "LAND" && (property.bedrooms > 0 || property.bathrooms > 0) && <>
+                <span className="shrink-0" aria-hidden="true">·</span>
+                {property.bedrooms > 0 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><Bed className="h-3 w-3 shrink-0" aria-hidden="true" />{property.bedrooms} BD</span>}
+                {property.bedrooms > 0 && property.bathrooms > 0 && <span className="shrink-0" aria-hidden="true">·</span>}
+                {property.bathrooms > 0 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><Bath className="h-3 w-3 shrink-0" aria-hidden="true" />{property.bathrooms} BA</span>}
+              </>}
+            </p>
             <p className="mt-1 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
               {formatPrice(property.price, property.priceLabel ? undefined : property.listingType)}
               {property.priceLabel && <span className="ml-1 text-sm font-semibold text-ink/55">{property.priceLabel}</span>}
@@ -106,18 +112,6 @@ export const PropertyCard = ({ property, priority = false }: { property: Propert
             <ArrowRight className="h-4 w-4" />
           </span>
         </Link>
-
-        <div className="mt-auto pt-4">
-          <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3 text-[13px] font-semibold text-ink/75">
-            {isLand ? (
-              landSize ? <span className="flex items-center gap-1.5"><Square className="h-4 w-4 text-sage" />{landSize}</span> : <span className="text-ink/50">Land listing</span>
-            ) : <>
-              <span className="flex items-center gap-1.5"><Bed className="h-4 w-4 text-sage" />{property.bedrooms > 0 ? `${property.bedrooms} bd` : "— bd"}</span>
-              <span className="flex items-center gap-1.5"><Bath className="h-4 w-4 text-sage" />{property.bathrooms > 0 ? `${property.bathrooms} ba` : "— ba"}</span>
-              {property.sqft > 0 && <span className="flex items-center gap-1.5"><Square className="h-4 w-4 text-sage" />{formatNumber(property.sqft)} sqft</span>}
-            </>}
-          </div>
-        </div>
       </div>
     </article>
   );
