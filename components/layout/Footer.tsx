@@ -63,9 +63,9 @@ export const Footer = () => (
               <MessageCircle className="w-4 h-4 text-gold" /> WhatsApp Us
             </a>
           </li>
-          <li className="hidden sm:list-item">
+          <li className="min-w-0">
             <a href={`mailto:${AGENCY_EMAIL}`} className="flex items-center gap-2 hover:text-parchment">
-              <Mail className="w-4 h-4 text-gold" /> {AGENCY_EMAIL}
+              <Mail className="h-4 w-4 shrink-0 text-gold" /> <span className="break-all">{AGENCY_EMAIL}</span>
             </a>
           </li>
         </ul>

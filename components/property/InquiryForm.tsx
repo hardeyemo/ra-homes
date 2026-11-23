@@ -14,7 +14,7 @@ export const InquiryForm = ({ propertyId, propertyTitle }: { propertyId: string;
     name: "",
     email: "",
     phone: "",
-    message: `I'd like more information about ${propertyTitle}.`,
+    message: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -86,6 +86,7 @@ export const InquiryForm = ({ propertyId, propertyTitle }: { propertyId: string;
         <Textarea
           id="message"
           required
+          placeholder={`I'd like more information about ${propertyTitle}.`}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           className="mt-1.5"
