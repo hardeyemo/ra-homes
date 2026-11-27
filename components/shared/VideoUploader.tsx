@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { FileVideo, Loader2, UploadCloud, X } from "lucide-react";
+import { FileVideo, Loader2, Play, UploadCloud, X } from "lucide-react";
 import { CLOUDINARY_CONFIGURED, uploadVideoToCloudinary } from "@/lib/cloudinary";
+import { getYouTubeVideoId } from "@/lib/videoUrl";
 
 interface Props {
   videos: string[];
@@ -76,7 +77,11 @@ export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
       {error && <p className="mt-2 text-xs text-clay-dark">{error}</p>}
       {videos.length > 0 && <div className="mt-3 grid gap-3 sm:grid-cols-2">{videos.map((src, index) => (
         <div key={`${src}-${index}`} className="relative overflow-hidden border border-line bg-ink">
-          <video src={src} controls preload="metadata" className="aspect-video w-full" aria-label={`Uploaded video ${index + 1}`} />
+          {getYouTubeVideoId(src) ? <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Open YouTube video ${index + 1}`} className="group relative grid aspect-video place-items-center text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://i.ytimg.com/vi/${getYouTubeVideoId(src)}/hqdefault.jpg`} alt={`YouTube video ${index + 1} thumbnail`} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90 transition group-hover:opacity-75" />
+            <span className="relative grid h-12 w-12 place-items-center rounded-full bg-white text-ink shadow-lg"><Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" /></span>
+          </a> : <video src={src} controls preload="metadata" className="aspect-video w-full" aria-label={`Uploaded video ${index + 1}`} />}
           <button type="button" onClick={() => onChange(videos.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove video ${index + 1}`} className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-ink/80 text-parchment hover:bg-ink"><X className="h-4 w-4" /></button>
           <div className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-ink/75 px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-parchment"><FileVideo className="h-3 w-3" /> Video {index + 1}</div>
         </div>

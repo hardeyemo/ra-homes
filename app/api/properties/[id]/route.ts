@@ -8,12 +8,10 @@ import { logActivity, summarizeChanges } from "@/lib/activityLog";
 import { PUBLIC_PROPERTY_STATUSES } from "@/lib/constants";
 import { z } from "zod";
 import { textOnlyPattern } from "@/lib/inputValidation";
+import { isSupportedPropertyVideoUrl } from "@/lib/videoUrl";
 
 const landSizePattern = /^\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*(?:ft\.?|m(?:eters?)?\.?|metres?\.?)|sqft|sqm|plots?)$/i;
-const propertyVideoUrl = z.string().url().refine(
-  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url),
-  "Videos must be uploaded through Cloudinary"
-);
+const propertyVideoUrl = z.string().url().refine(isSupportedPropertyVideoUrl, "Videos must be a Cloudinary upload or a supported YouTube link");
 
 const updatePropertySchema = z.object({
   title: z.string().min(3).optional(),

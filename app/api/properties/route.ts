@@ -9,14 +9,12 @@ import { logActivity } from "@/lib/activityLog";
 import { PUBLIC_PROPERTY_STATUSES } from "@/lib/constants";
 import { textOnlyPattern } from "@/lib/inputValidation";
 import { propertyCardSelect } from "@/lib/propertyCardSelect";
+import { isSupportedPropertyVideoUrl } from "@/lib/videoUrl";
 
 const landSizePattern = /^\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*(?:ft\.?|m(?:eters?)?\.?|metres?\.?)|sqft|sqm|plots?)$/i;
 const listingTypes = new Set(["SALE", "RENT"]);
 const propertyTypes = new Set(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]);
-const propertyVideoUrl = z.string().url().refine(
-  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url),
-  "Videos must be uploaded through Cloudinary"
-);
+const propertyVideoUrl = z.string().url().refine(isSupportedPropertyVideoUrl, "Videos must be a Cloudinary upload or a supported YouTube link");
 
 function optionalNonNegativeNumber(value: string | null) {
   if (value === null || value === "") return undefined;
