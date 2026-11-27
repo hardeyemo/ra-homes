@@ -40,9 +40,8 @@ export async function uploadImageToCloudinary(file: File): Promise<string> {
   return data.secure_url as string;
 }
 
-// Videos use Cloudinary's separate video endpoint. The unsigned preset must
-// permit video uploads; configure its allowed formats and maximum size in the
-// Cloudinary console as a second line of defence.
+// Videos use Cloudinary's video endpoint. The unsigned preset must permit the
+// formats the team wants to accept and should cap uploads at 100 MB.
 export async function uploadVideoToCloudinary(file: File): Promise<string> {
   if (!CLOUDINARY_CONFIGURED) {
     throw new Error(
@@ -65,7 +64,7 @@ export async function uploadVideoToCloudinary(file: File): Promise<string> {
     const cloudinaryMessage = err?.error?.message || res.headers.get("x-cld-error");
     throw new Error(
       cloudinaryMessage ||
-        "Video upload failed. Check that the Cloudinary video preset is unsigned and allows this format."
+        "Video upload failed. Check that the Cloudinary video preset is unsigned and allows this video format."
     );
   }
 

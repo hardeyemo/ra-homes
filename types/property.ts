@@ -7,7 +7,8 @@ export type PropertyType =
   | "TOWNHOUSE"
   | "LAND"
   | "COMMERCIAL"
-  | "MULTI_FAMILY";
+  | "MULTI_FAMILY"
+  | "DUPLEX";
 
 export interface Property {
   id: string;
@@ -57,6 +58,7 @@ export interface PropertyFilters {
   listingType?: ListingType;
   propertyTypes: PropertyType[];
   priceRange: [number, number];
+  state?: string;
   minBedrooms?: number;
   minBathrooms?: number;
   city?: string;

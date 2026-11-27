@@ -3,7 +3,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata(
   `About | ${SITE_NAME}`,
-  `${SITE_NAME} helps people buy, sell, rent, and manage property in Ilorin, Kwara State. Learn about our local real estate services and approach.`,
+  `${SITE_NAME} helps people buy, sell, rent, and manage property in Ilorin, Lagos, and Ogun, Nigeria. Learn about our local real estate services and approach.`,
   "/about",
 );
 
@@ -31,13 +31,13 @@ export default function AboutPage() {
           </div>
           <div className="max-w-2xl rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8 lg:col-span-7 lg:col-start-6">
             <p className="text-base leading-relaxed text-ink/75 md:text-lg">
-              RAHomes &amp; Properties is a proudly Ilorin-rooted real estate company with a strong understanding of the Kwara property market. Deeply connected to the local community and grounded in the realities of the Ilorin real estate landscape, we bring local knowledge, strong market connections and a commitment to excellence to every transaction.
+              RAHomes &amp; Properties is rooted in Ilorin, with a strong understanding of the Kwara property market. We offer the same services in Lagos through some of our strongest and most reliable real estate agents operating in Lagos.
             </p>
             <p className="mt-5 text-base leading-relaxed text-ink/75 md:text-lg">
               Our strength lies in knowing the terrain, understanding the market and connecting people with genuine property opportunities. Whether you are looking to buy, sell, lease or invest in residential or commercial properties, we provide reliable guidance and professional real estate solutions you can trust.
             </p>
             <p className="mt-5 text-base leading-relaxed text-ink/75 md:text-lg">
-              At RA Homes &amp; Properties, we are not just operating in Ilorin; we understand Ilorin, we know its property market, and we are committed to being a trusted name in its real estate growth.
+              Across Ilorin and Lagos, our agents bring local knowledge, strong market connections and a commitment to excellence to every transaction.
             </p>
             <p className="mt-5 text-base leading-relaxed text-ink/75 md:text-lg">
               RA Homes &amp; Properties Your Trusted Local Real Estate Partner.

@@ -11,6 +11,10 @@ import { ImageUploader } from "@/components/shared/ImageUploader";
 import { VideoUploader } from "@/components/shared/VideoUploader";
 import type { Property } from "@/types/property";
 import { numericOnly, textOnly } from "@/lib/inputValidation";
+import { Building2, Image as ImageIcon, MapPin, Ruler, Sparkles } from "lucide-react";
+import { FormSectionHeading } from "@/components/shared/FormSectionHeading";
+import { NigerianLocationFields } from "@/components/shared/NigerianLocationFields";
+import { formatNairaInput, parseNairaInput } from "@/lib/currencyInput";
 
 interface Props {
   agentId: string;
@@ -31,14 +35,12 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
     address: initialData?.address || "",
     city: initialData?.city || "",
     neighborhood: initialData?.neighborhood || "",
-    state: initialData?.state || "",
-    zip: initialData?.zip || "",
+    state: initialData?.state || "Kwara State",
     bedrooms: initialData?.bedrooms?.toString() || "",
     bathrooms: initialData?.bathrooms?.toString() || "",
     sqft: initialData?.sqft?.toString() || "",
     landSize: initialData?.landSize || (initialData?.lotSqft ? `${initialData.lotSqft.toLocaleString()} SQFT` : ""),
     yearBuilt: initialData?.yearBuilt?.toString() || "",
-    parkingSpaces: initialData?.parkingSpaces?.toString() || "",
     images: initialData?.images || ([] as string[]),
     videos: initialData?.videos || ([] as string[]),
     amenities: initialData?.amenities || ([] as string[]),
@@ -55,6 +57,12 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const enteredPrice = parseNairaInput(form.price);
+    if (!Number.isFinite(enteredPrice) || enteredPrice <= 0) {
+      setErrorMessage("Enter a price greater than zero.");
+      setStatus("error");
+      return;
+    }
     if (form.images.length === 0) {
       setErrorMessage("Add at least one photo before saving.");
       setStatus("error");
@@ -66,14 +74,12 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
     const payload = {
       ...form,
       agentId,
-      price: Number(form.price),
+      price: enteredPrice,
       bedrooms: Number(form.bedrooms),
       bathrooms: form.bathrooms ? Number(form.bathrooms) : 0,
       sqft: form.sqft ? Number(form.sqft) : 0,
-      zip: form.zip || "000000",
       landSize: form.landSize.trim() || undefined,
       yearBuilt: form.yearBuilt ? Number(form.yearBuilt) : undefined,
-      parkingSpaces: form.parkingSpaces ? Number(form.parkingSpaces) : undefined,
       images: form.images,
       videos: form.videos,
     };
@@ -102,7 +108,9 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border border-line bg-surface p-8 space-y-6">
+    <form onSubmit={handleSubmit} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_18px_50px_hsl(var(--ink)/0.06)]">
+      <section className="space-y-5 border-b border-line p-5 sm:p-7">
+        <FormSectionHeading title="Listing overview" icon={Building2} />
       <div>
         <Label htmlFor="title">Title</Label>
         <Input id="title" required className="mt-1.5" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -137,9 +145,15 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
 
       <div>
         <Label htmlFor="price">Price {form.listingType === "RENT" ? "(per month)" : ""}</Label>
-        <Input id="price" type="number" inputMode="numeric" min="1" required className="mt-1.5" value={form.price} onChange={(e) => setForm({ ...form, price: numericOnly(e.target.value) })} />
+        <div className="relative mt-1.5">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-ink/45">₦</span>
+          <Input id="price" type="text" inputMode="numeric" required className="pl-8 tabular-nums" placeholder="0" value={form.price ? formatNairaInput(form.price) : ""} onChange={(e) => setForm({ ...form, price: formatNairaInput(e.target.value) })} />
+        </div>
       </div>
+      </section>
 
+      <section className="space-y-5 border-b border-line p-5 sm:p-7">
+      <FormSectionHeading title="Property location" icon={MapPin} />
       <div>
         <Label htmlFor="address">Address</Label>
         <Input id="address" required className="mt-1.5" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
@@ -150,22 +164,12 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
         <Input id="neighborhood" placeholder="e.g. GRA, Tanke, GRA Extension" className="mt-1.5" value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: textOnly(e.target.value) })} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <Label htmlFor="city">City</Label>
-          <Input id="city" required className="mt-1.5" value={form.city} onChange={(e) => setForm({ ...form, city: textOnly(e.target.value) })} />
-        </div>
-        <div>
-          <Label htmlFor="state">State</Label>
-          <Input id="state" required className="mt-1.5" value={form.state} onChange={(e) => setForm({ ...form, state: textOnly(e.target.value) })} />
-        </div>
-        <div>
-          <Label htmlFor="zip">Zip (optional)</Label>
-          <Input id="zip" inputMode="numeric" pattern="[0-9]*" className="mt-1.5" value={form.zip} onChange={(e) => setForm({ ...form, zip: numericOnly(e.target.value) })} />
-        </div>
-      </div>
+      <NigerianLocationFields state={form.state} city={form.city} onChange={(state, city) => setForm({ ...form, state, city })} />
+      </section>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <section className="space-y-5 border-b border-line p-5 sm:p-7">
+      <FormSectionHeading title="Property details" icon={Ruler} />
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         <div>
           <Label htmlFor="bedrooms">Beds</Label>
           <Input id="bedrooms" type="number" inputMode="numeric" min="0" step="1" required className="mt-1.5" value={form.bedrooms} onChange={(e) => setForm({ ...form, bedrooms: numericOnly(e.target.value) })} />
@@ -186,12 +190,11 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
           <Label htmlFor="yearBuilt">Year built (optional)</Label>
           <Input id="yearBuilt" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} className="mt-1.5" value={form.yearBuilt} onChange={(e) => setForm({ ...form, yearBuilt: numericOnly(e.target.value) })} />
         </div>
-        <div>
-          <Label htmlFor="parkingSpaces">Parking (optional)</Label>
-          <Input id="parkingSpaces" type="number" inputMode="numeric" min="0" step="1" className="mt-1.5" value={form.parkingSpaces} onChange={(e) => setForm({ ...form, parkingSpaces: numericOnly(e.target.value) })} />
-        </div>
       </div>
+      </section>
 
+      <section className="space-y-5 border-b border-line p-5 sm:p-7">
+      <FormSectionHeading title="Photos and video" icon={ImageIcon} />
       <div>
         <Label>Photos</Label>
         <div className="mt-1.5">
@@ -204,15 +207,16 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
 
       <div>
         <Label>Property videos</Label>
-        <p className="mt-1 text-xs text-ink/55">Optional walkthroughs or exterior videos help buyers understand the property.</p>
         <div className="mt-1.5">
           <VideoUploader videos={form.videos} onChange={(videos) => setForm({ ...form, videos })} maxVideos={3} />
         </div>
       </div>
+      </section>
 
+      <section className="space-y-5 border-b border-line p-5 sm:p-7">
+      <FormSectionHeading title="Amenities" icon={Sparkles} />
       <div>
         <Label>Amenities</Label>
-        <p className="mt-1 text-xs text-ink/55">Select every feature that applies to this property.</p>
         <div className="mt-4 space-y-4">
           {AMENITY_GROUPS.map((group) => (
             <section key={group.label}>
@@ -236,13 +240,14 @@ export const PropertyForm = ({ agentId, initialData, propertyId }: Props) => {
           ))}
         </div>
       </div>
+      </section>
 
-      <Button type="submit" disabled={status === "saving"} className="w-full">
-        {status === "saving" ? "Saving..." : propertyId ? "Save Changes" : "Create Listing"}
-      </Button>
-      {status === "error" && (
-        <p className="text-xs text-clay-dark">{errorMessage || "Something went wrong. Please try again."}</p>
-      )}
+      <div className="flex flex-col gap-3 bg-parchment/35 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        {status === "error" && <p role="alert" className="text-sm font-medium text-clay-dark">{errorMessage || "Something went wrong. Please try again."}</p>}
+        <Button type="submit" disabled={status === "saving"} className="w-full rounded-lg sm:w-auto sm:min-w-48">
+          {status === "saving" ? "Saving listing..." : propertyId ? "Save Changes" : "Create Listing"}
+        </Button>
+      </div>
     </form>
   );
 };

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { Hero } from "@/components/property/Hero";
 import { PropertyBrowseSections } from "@/components/property/PropertyBrowseSections";
+import { RegionSelectionPanel } from "@/components/property/RegionSelectionPanel";
 import { prisma } from "@/lib/prisma";
 import { propertyCardSelect } from "@/lib/propertyCardSelect";
 import type { Property } from "@/types/property";
@@ -42,9 +43,9 @@ const realEstateAgentJsonLd = {
 export const revalidate = 60;
 const HOMEPAGE_PROPERTY_PAGE_SIZE = 6;
 
-async function getHomepageProperties(requestedPage: number): Promise<{ properties: Property[]; page: number; totalPages: number; totalProperties: number }> {
+async function getHomepageProperties(requestedPage: number, selectedState?: string): Promise<{ properties: Property[]; page: number; totalPages: number; totalProperties: number }> {
   try {
-    const where = { status: "ACTIVE" as const };
+    const where = { status: "ACTIVE" as const, ...(selectedState ? { state: { contains: selectedState.replace(/\s+State$/i, ""), mode: "insensitive" as const } } : {}) };
     const total = await prisma.property.count({ where });
     const totalPages = Math.max(1, Math.ceil(total / HOMEPAGE_PROPERTY_PAGE_SIZE));
     const page = Math.min(Math.max(requestedPage, 1), totalPages);
@@ -55,9 +56,10 @@ async function getHomepageProperties(requestedPage: number): Promise<{ propertie
   }
 }
 
-export default async function HomePage({ searchParams }: { searchParams?: { propertyPage?: string } }) {
+export default async function HomePage({ searchParams }: { searchParams?: { propertyPage?: string; state?: string } }) {
   const requestedPage = Number(searchParams?.propertyPage);
-  const { properties, page, totalPages, totalProperties } = await getHomepageProperties(Number.isSafeInteger(requestedPage) ? requestedPage : 1);
+  const selectedState = ["Kwara State", "Lagos State", "Ogun State"].includes(searchParams?.state || "") ? searchParams?.state : undefined;
+  const { properties, page, totalPages, totalProperties } = await getHomepageProperties(Number.isSafeInteger(requestedPage) ? requestedPage : 1, selectedState);
 
   return (
     <>
@@ -65,8 +67,9 @@ export default async function HomePage({ searchParams }: { searchParams?: { prop
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateAgentJsonLd).replace(/</g, "\\u003c") }}
       />
-      <Hero />
-      <PropertyBrowseSections properties={properties} page={page} totalPages={totalPages} totalProperties={totalProperties} />
+      <Hero selectedState={selectedState} />
+      <RegionSelectionPanel selectedState={selectedState} />
+      <PropertyBrowseSections properties={properties} page={page} totalPages={totalPages} totalProperties={totalProperties} selectedState={selectedState} />
 
       <section className="container py-8 md:py-16">
         <div className="grid overflow-hidden rounded-3xl border border-line bg-ink text-parchment lg:grid-cols-[1.1fr_0.9fr]">

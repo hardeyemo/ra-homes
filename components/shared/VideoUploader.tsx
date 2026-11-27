@@ -10,14 +10,13 @@ interface Props {
   maxVideos?: number;
 }
 
-const ACCEPTED_TYPES = new Set(["video/mp4", "video/webm"]);
-const ACCEPTED_EXTENSIONS = new Set(["mp4", "webm"]);
+const VIDEO_EXTENSIONS = new Set(["3g2", "3gp", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpe", "mpeg", "mpg", "mts", "ogg", "ogv", "webm", "wmv"]);
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024;
 
 function isAcceptedVideo(file: File) {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  // Some mobile browsers leave File.type empty for an otherwise-valid file.
-  return ACCEPTED_TYPES.has(file.type.toLowerCase()) || Boolean(extension && ACCEPTED_EXTENSIONS.has(extension));
+  // Some browsers leave File.type empty. Accept common video extensions as a fallback.
+  return file.type.toLowerCase().startsWith("video/") || Boolean(extension && VIDEO_EXTENSIONS.has(extension));
 }
 
 export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
@@ -30,8 +29,8 @@ export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
     if (!fileList) return;
     setError(null);
     const selected = Array.from(fileList).slice(0, maxVideos - videos.length);
-    const files = selected.filter((file) => isAcceptedVideo(file) && file.size > 0 && file.size <= MAX_FILE_SIZE_BYTES);
-    if (files.length !== selected.length) setError("Each video must be an MP4 or WebM file smaller than 100 MB.");
+    const files = selected.filter((file) => isAcceptedVideo(file) && file.size > 0 && file.size < MAX_FILE_SIZE_BYTES);
+    if (files.length !== selected.length) setError("Choose video files smaller than 100 MB each.");
     if (!files.length) return;
 
     setUploading(true);
@@ -51,7 +50,7 @@ export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
   };
 
   if (!CLOUDINARY_CONFIGURED) {
-    return <div className="border border-dashed border-line bg-parchment/40 p-4 text-xs text-ink/50">Video upload isn&apos;t configured yet. The Cloudinary unsigned preset must allow MP4 and WebM video uploads.</div>;
+    return <div className="border border-dashed border-line bg-parchment/40 p-4 text-xs text-ink/50">Video upload is not configured.</div>;
   }
 
   return (
@@ -63,7 +62,7 @@ export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
       <input
         id={inputId}
         type="file"
-        accept="video/mp4,video/webm,.mp4,.webm"
+        accept="video/*"
         multiple
         disabled={videos.length >= maxVideos || uploading}
         onChange={(event) => {
@@ -73,7 +72,7 @@ export const VideoUploader = ({ videos, onChange, maxVideos = 3 }: Props) => {
         }}
         className="hidden"
       />
-      <p className="mt-2 text-xs text-ink/55">MP4 or WebM, up to 100 MB each. Up to {maxVideos} videos.</p>
+      <p className="mt-2 text-xs text-ink/55">Any video format under 100 MB. Up to {maxVideos} videos.</p>
       {error && <p className="mt-2 text-xs text-clay-dark">{error}</p>}
       {videos.length > 0 && <div className="mt-3 grid gap-3 sm:grid-cols-2">{videos.map((src, index) => (
         <div key={`${src}-${index}`} className="relative overflow-hidden border border-line bg-ink">

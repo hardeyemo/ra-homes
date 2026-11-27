@@ -18,7 +18,7 @@ async function getHouseListings(): Promise<Property[]> {
       where: {
         status: "ACTIVE",
         listingType: "SALE",
-        propertyType: { in: ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "MULTI_FAMILY"] },
+        propertyType: { in: ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "MULTI_FAMILY", "DUPLEX"] },
         city: { equals: "Ilorin", mode: "insensitive" },
       },
       orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }],

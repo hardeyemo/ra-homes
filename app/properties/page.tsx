@@ -31,6 +31,8 @@ function countActiveFilters(filters: FiltersType) {
   let count = 0;
   if (filters.listingType) count++;
   if (filters.city) count++;
+  if (filters.state) count++;
+  if (filters.neighborhood) count++;
   if (filters.minBedrooms) count++;
   if (filters.minBathrooms) count++;
   if (filters.priceRange[1] < MAX_PRICE) count++;
@@ -44,12 +46,16 @@ export default function PropertiesPage() {
   const startingPropertyTypes = useMemo(() => searchParams.getAll("propertyType") as FiltersType["propertyTypes"], [searchParams]);
   const startingSearch = searchParams.get("search") || "";
   const startingCity = searchParams.get("city") || undefined;
+  const startingState = searchParams.get("state") || undefined;
+  const startingNeighborhood = searchParams.get("neighborhood") || undefined;
   const [filters, setFilters] = useState<FiltersType>({
     ...DEFAULT_FILTERS,
     search: startingSearch,
     listingType: startingListingType,
     propertyTypes: startingPropertyTypes,
     city: startingCity,
+    state: startingState,
+    neighborhood: startingNeighborhood,
   });
   const [debouncedSearch, setDebouncedSearch] = useState(startingSearch);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -71,8 +77,10 @@ export default function PropertiesPage() {
       listingType: startingListingType,
       propertyTypes: startingPropertyTypes,
       city: startingCity,
+      state: startingState,
+      neighborhood: startingNeighborhood,
     }));
-  }, [startingCity, startingListingType, startingPropertyTypes, startingSearch]);
+  }, [startingCity, startingListingType, startingPropertyTypes, startingSearch, startingState, startingNeighborhood]);
 
   // Search text changes rapidly while someone types; wait briefly before
   // issuing the database-backed listing request. Other filters stay instant.
@@ -108,6 +116,8 @@ export default function PropertiesPage() {
     if (filters.minBedrooms) params.set("minBedrooms", String(filters.minBedrooms));
     if (filters.minBathrooms) params.set("minBathrooms", String(filters.minBathrooms));
     if (filters.city) params.set("city", filters.city);
+    if (filters.state) params.set("state", filters.state);
+    if (filters.neighborhood) params.set("neighborhood", filters.neighborhood);
     params.set("sort", sort);
     params.set("page", String(page));
     params.set("limit", String(PAGE_SIZE));

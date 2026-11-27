@@ -5,8 +5,8 @@ import { SITE_NAME } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata(
-  `Property Management in Ilorin | ${SITE_NAME}`,
-  `${SITE_NAME} provides rental property management in Ilorin, including tenant coordination, rent collection, inspections, and maintenance coordination.`,
+  `Property Management in Ilorin and Lagos | ${SITE_NAME}`,
+  `${SITE_NAME} provides rental property management in Ilorin and Lagos, including tenant coordination, rent collection, inspections, and maintenance coordination.`,
   "/property-management",
 );
 
@@ -50,11 +50,11 @@ export default function PropertyManagementPage() {
         <div className="container">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-gold">Property Management</p>
           <h1 className="mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
-            Hands-on management for landlords in Ilorin
+            Hands-on management for landlords in Ilorin and Lagos
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-parchment/70">
-            If you own rental property in Ilorin and don't want to manage it day-to-day yourself, RA
-            Homes & Properties can take on tenant coordination, rent collection, inspections, and
+            If you own rental property in Ilorin or Lagos and don&apos;t want to manage it day-to-day yourself, RA
+            Homes &amp; Properties can take on tenant coordination, rent collection, inspections, and
             maintenance so your property stays occupied and well cared for.
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function PropertyManagementPage() {
           </p>
           <PropertyContactActions
             propertyTitle="Property Management"
-            propertyLocation="Ilorin"
+            propertyLocation="Ilorin or Lagos"
             variant="management"
             scheduleLabel="Book a consultation"
             className="mx-auto mt-8 max-w-2xl"

@@ -2,7 +2,7 @@ export const SITE_NAME = "Rahome and Properties";
 export const SITE_TAGLINE = "Buy, Sell, Rent & Manage with Confidence";
 export const SITE_URL = "https://www.rahomesproperties.com";
 export const SITE_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
-export const SITE_DESCRIPTION = `Buy, sell, rent, and manage property in Ilorin, Kwara State with ${SITE_NAME}. Browse homes and land, request a viewing, or list your property with our local team.`;
+export const SITE_DESCRIPTION = `Buy, sell, rent, and manage property in Ilorin and Lagos with ${SITE_NAME}. Browse homes and land, request a viewing, or list your property with our local team.`;
 
 // Rahome and Properties contact details. Keep the international number free of a
 // leading zero for tel: and wa.me links.
@@ -41,6 +41,7 @@ export const PROPERTY_TYPES = [
   { value: "LAND", label: "Land" },
   { value: "COMMERCIAL", label: "Commercial" },
   { value: "MULTI_FAMILY", label: "Multi-Family" },
+  { value: "DUPLEX", label: "Duplex" },
 ] as const;
 
 export const LISTING_TYPES = [
@@ -82,6 +83,24 @@ export const KWARA_CITIES = [
   "Oke Ode",
   "Kosubosu",
   "Tsaragi",
+] as const;
+
+export const LAGOS_CITIES = ["Lagos", "Epe", "Badagry", "Ikorodu"] as const;
+export const LAGOS_NEIGHBORHOODS = [
+  "Lekki", "Ikoyi", "Ikeja", "Ajah", "Victoria Island", "Banana Island", "Oniru",
+  "Surulere", "Yaba", "Maryland", "Magodo", "Chevron", "Ikate", "Osapa London",
+  "Sangotedo", "VGC", "Apapa", "Gbagada", "Festac", "Ogudu", "Ogba", "Anthony",
+] as const;
+export const OGUN_CITIES = ["Abeokuta", "Sagamu", "Ijebu-Ode", "Ota", "Ifo", "Mowe", "Ibafo", "Agbara", "Sango-Ota"] as const;
+export const OGUN_NEIGHBORHOODS = [
+  "Abeokuta GRA", "Oke-Mosan", "Kuto", "Ibara", "Laderin", "Olomore", "Sagamu GRA",
+  "Ogijo", "Ijebu-Ode", "Ota", "Sango-Ota", "Mowe", "Ibafo", "Arepo", "Magboro",
+  "Lusada", "Agbara", "Ifo", "Ayetoro", "Ilaro",
+] as const;
+export const REGIONS = [
+  { state: "Kwara State", label: "Ilorin", cities: KWARA_CITIES, neighborhoods: ["GRA", "Tanke", "GRA Extension", "Fate", "Adewole", "Taiwo Road", "HRA"] },
+  { state: "Lagos State", label: "Lagos", cities: LAGOS_CITIES, neighborhoods: LAGOS_NEIGHBORHOODS },
+  { state: "Ogun State", label: "Ogun", cities: OGUN_CITIES, neighborhoods: OGUN_NEIGHBORHOODS },
 ] as const;
 
 // The grouped catalog keeps the listing form easy to scan. Each value appears

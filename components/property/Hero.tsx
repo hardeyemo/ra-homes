@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, MapPin, MessageCircle, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const Hero = () => {
+export const Hero = ({ selectedState }: { selectedState?: string }) => {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [listingType, setListingType] = useState<"SALE" | "RENT">("SALE");
@@ -36,6 +36,7 @@ export const Hero = () => {
     event.preventDefault();
     const params = new URLSearchParams({ listingType });
     if (query.trim()) params.set("search", query.trim());
+    if (selectedState) params.set("state", selectedState);
     router.push(`/properties?${params.toString()}`);
   };
 
@@ -113,7 +114,7 @@ export const Hero = () => {
               </span>
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-gold">Local expertise</p>
-                <p className="mt-1 text-sm font-medium text-parchment">Homes across Ilorin, Kwara State</p>
+                <p className="mt-1 text-sm font-medium text-parchment">Homes across Ilorin and Lagos</p>
               </div>
             </div>
 
@@ -135,7 +136,7 @@ export const Hero = () => {
 
             <button
               type="button"
-              onClick={() => router.push(`/properties?listingType=${listingType}`)}
+              onClick={() => router.push(`/properties?listingType=${listingType}${selectedState ? `&state=${encodeURIComponent(selectedState)}` : ""}`)}
               className="col-span-2 group flex items-center justify-center gap-2 bg-parchment px-4 py-3 text-xs font-mono uppercase tracking-widest text-ink transition-colors hover:bg-gold md:col-span-1 md:px-6 md:py-4"
             >
               Explore homes <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

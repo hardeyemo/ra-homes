@@ -13,8 +13,9 @@ const submissionSchema = z.object({
   phone: z.string().min(7),
   address: z.string().min(3),
   city: z.string().trim().min(2).regex(textOnlyPattern, "City can only contain letters and punctuation"),
+  neighborhood: z.string().trim().max(80).regex(textOnlyPattern, "Neighborhood can only contain letters and punctuation").optional(),
   state: z.string().trim().min(2).regex(textOnlyPattern, "State can only contain letters and punctuation"),
-  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"]),
+  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]),
   listingType: z.enum(["SALE", "RENT"]),
   askingPrice: z.number().finite().positive().optional(),
   bedrooms: z.number().int().min(0).optional(),
@@ -23,8 +24,8 @@ const submissionSchema = z.object({
   notes: z.string().max(5000).optional(),
   images: z.array(z.string().url()).max(8).default([]),
   videos: z.array(z.string().url().refine(
-    (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url) && /\.(mp4|webm)(?:$|[?#])/i.test(url),
-    "Videos must be MP4 or WebM files uploaded through Cloudinary"
+    (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url),
+    "Videos must be uploaded through Cloudinary"
   )).max(3).default([]),
   preferredContact: z.enum(["PHONE", "WHATSAPP", "EMAIL"]).default("PHONE"),
 });

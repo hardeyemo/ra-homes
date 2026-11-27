@@ -16,7 +16,7 @@ interface RowValidation {
 
 const REQUIRED = ["title", "listingType", "propertyType", "price", "address", "city", "images"];
 const ENUM_LISTING = ["SALE", "RENT"];
-const ENUM_PROPERTY = ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"];
+const ENUM_PROPERTY = ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"];
 const ENUM_STATUS = ["PENDING", "ACTIVE"];
 
 function validateRow(row: Row): string[] {

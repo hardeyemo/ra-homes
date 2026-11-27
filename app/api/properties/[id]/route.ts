@@ -11,15 +11,15 @@ import { textOnlyPattern } from "@/lib/inputValidation";
 
 const landSizePattern = /^\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*(?:ft\.?|m(?:eters?)?\.?|metres?\.?)|sqft|sqm|plots?)$/i;
 const propertyVideoUrl = z.string().url().refine(
-  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url) && /\.(mp4|webm)(?:$|[?#])/i.test(url),
-  "Videos must be MP4 or WebM files uploaded through Cloudinary"
+  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url),
+  "Videos must be uploaded through Cloudinary"
 );
 
 const updatePropertySchema = z.object({
   title: z.string().min(3).optional(),
   description: z.string().min(10).optional(),
   listingType: z.enum(["SALE", "RENT"]).optional(),
-  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"]).optional(),
+  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]).optional(),
   price: z.number().positive().optional(),
   priceLabel: z.string().nullable().optional(),
   address: z.string().min(3).optional(),

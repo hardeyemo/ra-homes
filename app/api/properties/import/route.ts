@@ -9,7 +9,7 @@ const importRowSchema = z.object({
   title: z.string().min(3),
   description: z.string().min(5).default("Details available on request."),
   listingType: z.enum(["SALE", "RENT"]),
-  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"]),
+  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]),
   price: z.coerce.number().positive(),
   address: z.string().min(3),
   city: z.string().min(2),

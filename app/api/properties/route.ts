@@ -6,16 +6,16 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify, toReference } from "@/lib/utils";
 import { logActivity } from "@/lib/activityLog";
-import { KWARA_CITIES, PUBLIC_PROPERTY_STATUSES } from "@/lib/constants";
+import { PUBLIC_PROPERTY_STATUSES } from "@/lib/constants";
 import { textOnlyPattern } from "@/lib/inputValidation";
 import { propertyCardSelect } from "@/lib/propertyCardSelect";
 
 const landSizePattern = /^\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*(?:ft\.?|m(?:eters?)?\.?|metres?\.?)|sqft|sqm|plots?)$/i;
 const listingTypes = new Set(["SALE", "RENT"]);
-const propertyTypes = new Set(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"]);
+const propertyTypes = new Set(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]);
 const propertyVideoUrl = z.string().url().refine(
-  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url) && /\.(mp4|webm)(?:$|[?#])/i.test(url),
-  "Videos must be MP4 or WebM files uploaded through Cloudinary"
+  (url) => /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(url),
+  "Videos must be uploaded through Cloudinary"
 );
 
 function optionalNonNegativeNumber(value: string | null) {
@@ -44,12 +44,13 @@ export async function GET(req: NextRequest) {
   const listingType = params.get("listingType") || undefined;
   const requestedPropertyTypes = params.getAll("propertyType");
   const city = params.get("city")?.trim().slice(0, 80) || undefined;
+  const state = params.get("state")?.trim().slice(0, 80) || undefined;
   const minPrice = optionalNonNegativeNumber(params.get("minPrice"));
   const maxPrice = optionalNonNegativeNumber(params.get("maxPrice"));
   const minBedrooms = optionalNonNegativeNumber(params.get("minBedrooms"));
   const minBathrooms = optionalNonNegativeNumber(params.get("minBathrooms"));
   const neighborhood = params.get("neighborhood")?.trim().slice(0, 80) || undefined;
-  if ((listingType && !listingTypes.has(listingType)) || requestedPropertyTypes.some((type) => !propertyTypes.has(type)) || (city && !KWARA_CITIES.some((kwaraCity) => kwaraCity.toLowerCase() === city.toLowerCase())) || [minPrice, maxPrice, minBedrooms, minBathrooms].some((value) => value === null)) {
+  if ((listingType && !listingTypes.has(listingType)) || requestedPropertyTypes.some((type) => !propertyTypes.has(type)) || [minPrice, maxPrice, minBedrooms, minBathrooms].some((value) => value === null)) {
     return NextResponse.json({ error: "Invalid property filters" }, { status: 400 });
   }
   const requestedStatus = params.get("status");
@@ -75,12 +76,11 @@ export async function GET(req: NextRequest) {
         ? [{ createdAt: "desc" as const }, { id: "asc" as const }]
         : [{ displayOrder: "asc" as const }, { createdAt: "desc" as const }, { id: "asc" as const }];
 
-  // Listings use both "Kwara" and "Kwara State". Keep the public catalogue
-  // unified; city remains available as an optional filter below.
   const where: any = { status };
   if (listingType) where.listingType = listingType;
   if (requestedPropertyTypes.length) where.propertyType = { in: requestedPropertyTypes };
   if (city) where.city = { equals: city, mode: "insensitive" };
+  if (state) where.state = { contains: state.replace(/\s+State$/i, ""), mode: "insensitive" };
   if (minBedrooms) where.bedrooms = { gte: minBedrooms };
   if (minBathrooms) where.bathrooms = { gte: minBathrooms };
   if (neighborhood) where.neighborhood = { equals: neighborhood, mode: "insensitive" };
@@ -94,6 +94,8 @@ export async function GET(req: NextRequest) {
       { title: { contains: search, mode: "insensitive" } },
       { address: { contains: search, mode: "insensitive" } },
       { city: { contains: search, mode: "insensitive" } },
+      { neighborhood: { contains: search, mode: "insensitive" } },
+      { state: { contains: search, mode: "insensitive" } },
       { reference: { contains: search, mode: "insensitive" } },
     ];
   }
@@ -132,7 +134,7 @@ const createPropertySchema = z.object({
   title: z.string().min(3),
   description: z.string().min(10),
   listingType: z.enum(["SALE", "RENT"]),
-  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"]),
+  propertyType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"]),
   price: z.number().positive(),
   priceLabel: z.string().optional(),
   address: z.string().min(3),

@@ -10,8 +10,11 @@ import { PROPERTY_TYPES, LISTING_TYPES, PREFERRED_CONTACT_METHODS } from "@/lib/
 import Link from "next/link";
 import { ImageUploader } from "@/components/shared/ImageUploader";
 import { VideoUploader } from "@/components/shared/VideoUploader";
-import { CheckCircle2, ShieldCheck, Users } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Users, UserRound, MapPin, Building2, Images, MessageSquareText } from "lucide-react";
 import { textOnly } from "@/lib/inputValidation";
+import { FormSectionHeading } from "@/components/shared/FormSectionHeading";
+import { NigerianLocationFields } from "@/components/shared/NigerianLocationFields";
+import { formatNairaInput, parseNairaInput } from "@/lib/currencyInput";
 
 const initialForm = {
   ownerName: "",
@@ -19,6 +22,7 @@ const initialForm = {
   phone: "",
   address: "",
   city: "",
+  neighborhood: "",
   state: "Kwara State",
   propertyType: "HOUSE",
   listingType: "SALE",
@@ -53,6 +57,12 @@ export default function SellPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const askingPrice = form.askingPrice ? parseNairaInput(form.askingPrice) : undefined;
+    if (askingPrice !== undefined && (!Number.isFinite(askingPrice) || askingPrice <= 0)) {
+      setErrorMessage("Enter an asking price greater than zero, or leave it blank.");
+      setStatus("error");
+      return;
+    }
     setStatus("sending");
     setErrorMessage(null);
     try {
@@ -61,7 +71,7 @@ export default function SellPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          askingPrice: form.askingPrice ? Number(form.askingPrice) : undefined,
+          askingPrice,
           bedrooms: form.bedrooms ? Number(form.bedrooms) : undefined,
           bathrooms: form.bathrooms ? Number(form.bathrooms) : undefined,
           sqft: form.sqft ? Number(form.sqft) : undefined,
@@ -102,7 +112,7 @@ export default function SellPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
       <section aria-label="Our selling services" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
         {[
-          { icon: Users, title: "Local support", body: "An Ilorin agent handles your listing." },
+          { icon: Users, title: "Local support", body: "Our Ilorin, Lagos, and Ogun agents handle your listing." },
           { icon: ShieldCheck, title: "Verified process", body: "We review every property before it goes live." },
           { icon: CheckCircle2, title: "Clear next steps", body: "Expect a response within one business day." },
         ].map((item) => (
@@ -146,7 +156,9 @@ export default function SellPage() {
               Sign out
             </button>
           </p>
-          <form onSubmit={handleSubmit} className="mt-4 space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[0_15px_45px_hsl(var(--ink)/0.06)] md:p-7">
+          <form onSubmit={handleSubmit} className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_18px_50px_hsl(var(--ink)/0.06)]">
+          <section className="space-y-5 border-b border-line p-5 sm:p-6">
+          <FormSectionHeading title="Your contact details" icon={UserRound} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="ownerName">Your name</Label>
@@ -162,23 +174,25 @@ export default function SellPage() {
             <Label htmlFor="phone">Phone</Label>
             <Input id="phone" type="tel" required className="mt-1.5" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           </div>
+          </section>
 
+          <section className="space-y-5 border-b border-line p-5 sm:p-6">
+          <FormSectionHeading title="Property location" icon={MapPin} />
           <div>
             <Label htmlFor="address">Property address / location</Label>
             <Input id="address" required placeholder="e.g. GRA, off Ahmadu Bello Way" className="mt-1.5" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="city">City</Label>
-              <Input id="city" required className="mt-1.5" value={form.city} onChange={(e) => setForm({ ...form, city: textOnly(e.target.value) })} />
-            </div>
-            <div>
-              <Label htmlFor="state">State</Label>
-              <Input id="state" required className="mt-1.5" value={form.state} onChange={(e) => setForm({ ...form, state: textOnly(e.target.value) })} />
-            </div>
-          </div>
+          <NigerianLocationFields state={form.state} city={form.city} onChange={(state, city) => setForm({ ...form, state, city })} />
 
+          <div>
+            <Label htmlFor="neighborhood">Neighborhood / area</Label>
+            <Input id="neighborhood" placeholder={form.state === "Lagos State" ? "e.g. Lekki, Ikoyi, Ikeja, Ajah" : form.state === "Ogun State" ? "e.g. Abeokuta GRA, Ota, Sagamu" : "e.g. GRA, Tanke"} className="mt-1.5" value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: textOnly(e.target.value) })} />
+          </div>
+          </section>
+
+          <section className="space-y-5 border-b border-line p-5 sm:p-6">
+          <FormSectionHeading title="Property details" icon={Building2} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="propertyType">Property type</Label>
@@ -210,8 +224,11 @@ export default function SellPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <Label htmlFor="askingPrice">Asking price (₦)</Label>
-              <Input id="askingPrice" type="number" min="1" className="mt-1.5" value={form.askingPrice} onChange={(e) => setForm({ ...form, askingPrice: e.target.value })} />
+              <Label htmlFor="askingPrice">Asking price</Label>
+              <div className="relative mt-1.5">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-ink/45">₦</span>
+                <Input id="askingPrice" type="text" inputMode="numeric" className="pl-8 tabular-nums" placeholder="0" value={form.askingPrice ? formatNairaInput(form.askingPrice) : ""} onChange={(e) => setForm({ ...form, askingPrice: formatNairaInput(e.target.value) })} />
+              </div>
             </div>
             <div>
               <Label htmlFor="bedrooms">Beds</Label>
@@ -231,7 +248,10 @@ export default function SellPage() {
             <Label htmlFor="notes">Description / notes</Label>
             <Textarea id="notes" className="mt-1.5" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </div>
+          </section>
 
+          <section className="space-y-5 border-b border-line p-5 sm:p-6">
+          <FormSectionHeading title="Photos and video" icon={Images} />
           <div>
             <Label>Photos (up to {MAX_PHOTOS})</Label>
             <div className="mt-1.5">
@@ -241,12 +261,14 @@ export default function SellPage() {
 
           <div>
             <Label>Property videos (up to {MAX_VIDEOS})</Label>
-            <p className="mt-1 text-xs text-ink/55">Add an optional MP4 or WebM walkthrough for the RA team to review with your submission.</p>
             <div className="mt-1.5">
               <VideoUploader videos={videos} onChange={setVideos} maxVideos={MAX_VIDEOS} />
             </div>
           </div>
+          </section>
 
+          <section className="space-y-5 border-b border-line p-5 sm:p-6">
+          <FormSectionHeading title="Follow-up preference" icon={MessageSquareText} />
           <div>
             <Label>Preferred contact method</Label>
             <div className="mt-2 flex gap-2">
@@ -266,13 +288,16 @@ export default function SellPage() {
               ))}
             </div>
           </div>
+          </section>
 
-          <Button type="submit" className="w-full rounded-lg" disabled={status === "sending"}>
-            {status === "sending" ? "Submitting..." : "Submit Property"}
-          </Button>
-          {status === "error" && (
-            <p className="text-xs text-clay-dark">{errorMessage || "Something went wrong. Please try again."}</p>
-          )}
+          <div className="bg-parchment/35 p-5 sm:flex sm:items-center sm:justify-between sm:gap-5 sm:px-6">
+            <div>
+              {status === "error" && <p role="alert" className="mb-2 text-sm font-medium text-clay-dark">{errorMessage || "Something went wrong. Please try again."}</p>}
+            </div>
+            <Button type="submit" className="mt-3 w-full rounded-lg sm:mt-0 sm:w-auto sm:min-w-56" disabled={status === "sending"}>
+              {status === "sending" ? "Submitting property..." : "Submit property for review"}
+            </Button>
+          </div>
         </form>
         </>
       )}

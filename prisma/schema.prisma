@@ -29,6 +29,7 @@ enum PropertyType {
   LAND
   COMMERCIAL
   MULTI_FAMILY
+  DUPLEX
 }
 
 enum InquiryStatus {
@@ -176,6 +177,7 @@ model Property {
   @@index([status, listingType, createdAt(sort: Desc)])
   @@index([status, propertyType, createdAt(sort: Desc)])
   @@index([status, city, createdAt(sort: Desc)])
+  @@index([status, state, createdAt(sort: Desc)])
   @@index([status, neighborhood, createdAt(sort: Desc)])
   @@index([agentId, createdAt(sort: Desc)])
 }
@@ -241,6 +243,7 @@ model PropertySubmission {
   phone            String
   address          String
   city             String
+  neighborhood     String?
   state            String
   propertyType     PropertyType
   listingType      ListingType

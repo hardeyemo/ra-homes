@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata(
   `Our Agents | ${SITE_NAME}`,
-  `Meet the local real estate agents at ${SITE_NAME}, serving buyers, sellers, renters, and property owners in Ilorin, Kwara State.`,
+  `Meet the local real estate agents at ${SITE_NAME}, serving buyers, sellers, renters, and property owners in Ilorin, Lagos, and Ogun, Nigeria.`,
   "/agents",
 );
 

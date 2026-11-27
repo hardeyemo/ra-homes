@@ -1,6 +1,6 @@
 "use client";
 
-import { KWARA_CITIES, PROPERTY_TYPES, LISTING_TYPES } from "@/lib/constants";
+import { REGIONS, PROPERTY_TYPES, LISTING_TYPES } from "@/lib/constants";
 import { Label } from "@/components/ui/label";
 import type { PropertyFilters as Filters } from "@/types/property";
 
@@ -57,8 +57,9 @@ export const PropertyFilters = ({ filters, onChange, onReset, resultCount }: Pro
       <div>
         <Label>Location</Label>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block"><span className="sr-only">State</span><input value="Kwara State" readOnly aria-label="State" className="h-10 w-full cursor-default rounded-lg border border-line bg-parchment/50 px-3 text-sm text-ink/65 outline-none" /></label>
-          <label className="block"><span className="sr-only">City or town</span><select value={filters.city || ""} onChange={(e) => onChange({ ...filters, city: e.target.value || undefined })} aria-label="City or town" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-gold focus:outline-none"><option value="">All cities &amp; towns</option>{KWARA_CITIES.map((city) => <option key={city} value={city}>{city}</option>)}</select></label>
+          <label className="block"><span className="sr-only">State</span><select value={filters.state || ""} onChange={(e) => onChange({ ...filters, state: e.target.value || undefined, city: undefined, neighborhood: undefined })} aria-label="State" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-gold focus:outline-none"><option value="">All states</option>{REGIONS.map((region) => <option key={region.state} value={region.state}>{region.state}</option>)}</select></label>
+          <label className="block"><span className="sr-only">City or town</span><select value={filters.city || ""} onChange={(e) => onChange({ ...filters, city: e.target.value || undefined })} aria-label="City or town" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-gold focus:outline-none"><option value="">All cities &amp; towns</option>{REGIONS.filter((region) => !filters.state || region.state === filters.state).flatMap((region) => region.cities).map((city) => <option key={city} value={city}>{city}</option>)}</select></label>
+          <label className="block sm:col-span-2"><span className="sr-only">Neighborhood</span><select value={filters.neighborhood || ""} onChange={(e) => onChange({ ...filters, neighborhood: e.target.value || undefined })} aria-label="Neighborhood" className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-gold focus:outline-none"><option value="">All neighborhoods</option>{REGIONS.filter((region) => !filters.state || region.state === filters.state).flatMap((region) => region.neighborhoods).map((area) => <option key={area} value={area}>{area}</option>)}</select></label>
         </div>
       </div>
 

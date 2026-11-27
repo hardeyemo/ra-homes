@@ -11,7 +11,7 @@ const SEED_USER_PASSWORD = "user-demo-pass";
 // Ilorin neighborhoods served by Rahome and Properties (city stays "Ilorin" for all of them).
 const NEIGHBORHOODS = ["GRA", "Tanke", "GRA Extension", "Fate", "Adewole", "Taiwo Road"];
 
-const PROPERTY_TYPES = ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY"] as const;
+const PROPERTY_TYPES = ["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "LAND", "COMMERCIAL", "MULTI_FAMILY", "DUPLEX"] as const;
 const IMAGES = [
   "photo-1600596542815-ffad4c1539a9",
   "photo-1568605114967-8130f3a36994",
@@ -71,6 +71,7 @@ const PROPERTY_LABEL: Record<(typeof PROPERTY_TYPES)[number], string> = {
   LAND: "Serviced Land",
   COMMERCIAL: "Commercial Space",
   MULTI_FAMILY: "Multi-Family Home",
+  DUPLEX: "Duplex",
 };
 
 const galleryImages = (propertyType: (typeof PROPERTY_TYPES)[number], index: number) => {

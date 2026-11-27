@@ -24,7 +24,7 @@ export const Footer = () => (
           </span>
         </p>
         <p className="mt-1.5 hidden max-w-md text-sm text-parchment/60 sm:block">
-          Buying, selling, renting, and property management with local guidance across Ilorin.
+          Buying, selling, renting, and property management with local guidance across Ilorin, Lagos, and Ogun.
         </p>
       </div>
 
@@ -36,6 +36,9 @@ export const Footer = () => (
           <li><Link href="/houses-for-sale-in-ilorin" className="hover:text-parchment">Houses in Ilorin</Link></li>
           <li><Link href="/land-for-sale-in-ilorin" className="hover:text-parchment">Land in Ilorin</Link></li>
           <li><Link href="/property-in-ilorin" className="hover:text-parchment">Property in Ilorin</Link></li>
+          <li><Link href="/properties?state=Lagos%20State&propertyType=HOUSE&listingType=SALE" className="hover:text-parchment">Houses in Lagos</Link></li>
+          <li><Link href="/properties?state=Lagos%20State&propertyType=LAND&listingType=SALE" className="hover:text-parchment">Land in Lagos</Link></li>
+          <li><Link href="/properties?state=Lagos%20State" className="hover:text-parchment">Property in Lagos</Link></li>
           <li className="hidden sm:list-item"><Link href="/sell" className="hover:text-parchment">List Your Property</Link></li>
           <li className="hidden sm:list-item"><Link href="/property-management" className="hover:text-parchment">Property Management</Link></li>
         </ul>
