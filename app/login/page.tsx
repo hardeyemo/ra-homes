@@ -73,7 +73,6 @@ function LoginForm() {
   }, [sessionStatus, session, router]);
 
   const googleReady = availableProviders.includes("google");
-  const facebookReady = availableProviders.includes("facebook");
 
   const switchMode = (next: "signin" | "signup") => {
     setMode(next);
@@ -81,13 +80,13 @@ function LoginForm() {
     setVerificationSent(false);
   };
 
-  const startOAuth = async (provider: "google" | "facebook") => {
+  const startOAuth = async () => {
     setStatus("loading");
     setError(null);
     try {
-      await signIn(provider, { callbackUrl: "/" });
+      await signIn("google", { callbackUrl: "/" });
     } catch {
-      setError(`Couldn't start ${provider === "facebook" ? "Facebook" : "Google"} sign-in. Please try again.`);
+      setError("Couldn't start Google sign-in. Please try again.");
       setStatus("error");
     }
   };
@@ -230,11 +229,9 @@ function LoginForm() {
             </Link>
           </div>
 
-          <p className="mb-2 text-center font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark lg:text-left">Your property journey starts here</p>
           <h1 className="text-center font-display text-3xl leading-tight sm:text-4xl lg:text-left">
             {mode === "signup" ? "Create your account" : "Welcome back"}
           </h1>
-          <p className="mt-2 text-center text-sm text-ink/55 lg:text-left">{mode === "signup" ? "Save homes and connect with our local team." : "Sign in to pick up where you left off."}</p>
 
           <div className="relative mt-7 flex justify-center gap-7 border-b border-line lg:justify-start">
             {(["signin", "signup"] as const).map((m) => (
@@ -258,7 +255,30 @@ function LoginForm() {
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <div className="mt-4">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="h-px flex-1 bg-line" />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-ink/40">Or</span>
+              <div className="h-px flex-1 bg-line" />
+            </div>
+            <button
+              type="button"
+              disabled={!googleReady || status === "loading"}
+              title={googleReady ? undefined : "Google sign-in isn't configured yet"}
+              onClick={() => googleReady && void startOAuth()}
+              className="mx-auto flex h-11 w-full max-w-[240px] items-center justify-center gap-2 rounded-lg border border-line bg-parchment/60 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-surface hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-transparent"
+            >
+              <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden>
+                <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
+                <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z" />
+                <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.66 9c0-.59.1-1.17.29-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03l3.05-2.33z" />
+                <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z" />
+              </svg>
+              Continue with Google
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {mode === "signup" && (
                 <motion.div
@@ -286,7 +306,6 @@ function LoginForm() {
             </AnimatePresence>
 
             <div>
-              <Label htmlFor="email">Email</Label>
               <div className="relative mt-1.5">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/35" />
                 <Input
@@ -294,6 +313,7 @@ function LoginForm() {
                   type="email"
                   required
                   autoComplete="email"
+                  placeholder="example@gmail.com"
                   className="pl-10"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -400,45 +420,6 @@ function LoginForm() {
             )}
           </form>
 
-          <div className="mt-8">
-            <div className="flex items-center gap-4">
-              <div className="h-px flex-1 bg-line" />
-              <span className="text-xs font-mono uppercase tracking-widest text-ink/40">
-                Or continue with
-              </span>
-              <div className="h-px flex-1 bg-line" />
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                disabled={!googleReady || status === "loading"}
-                title={googleReady ? undefined : "Google sign-in isn't configured yet"}
-                onClick={() => googleReady && void startOAuth("google")}
-              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-parchment/60 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-surface hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-transparent"
-              >
-                <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden>
-                  <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z" />
-                  <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z" />
-                  <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.66 9c0-.59.1-1.17.29-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03l3.05-2.33z" />
-                  <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z" />
-                </svg>
-                Google
-              </button>
-              <button
-                type="button"
-                disabled={!facebookReady || status === "loading"}
-                title={facebookReady ? undefined : "Facebook sign-in isn't configured yet"}
-                onClick={() => facebookReady && void startOAuth("facebook")}
-              className="flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-parchment/60 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-surface hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-transparent"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="#1877F2" aria-hidden>
-                  <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.09 24 18.1 24 12.07z" />
-                </svg>
-                Facebook
-              </button>
-            </div>
-          </div>
         </motion.div>
       </div>
     </div>
