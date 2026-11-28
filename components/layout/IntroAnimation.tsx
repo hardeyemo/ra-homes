@@ -61,25 +61,18 @@ export const IntroAnimation = () => {
       {!exiting && (
         <motion.div
           key="intro"
-          className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden bg-ink"
+          className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,hsl(var(--sage-dark)/0.42)_0%,hsl(var(--ink))_62%)]"
           exit={{ opacity: 0 }}
           transition={{ duration: FADE_SECONDS, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.045]"
-            style={{
-              backgroundImage: "radial-gradient(hsl(var(--parchment)) 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute h-[min(82vw,34rem)] w-[min(82vw,34rem)] rounded-full border border-gold/15"
+            className="pointer-events-none absolute h-[min(88vw,34rem)] w-[min(88vw,34rem)] rounded-full border border-gold/10"
             initial={{ opacity: 0, scale: 0.88 }}
             animate={{ opacity: [0, 0.55, 0.25], scale: [0.88, 1, 1.04] }}
             transition={{ duration: REVEAL_SECONDS + HOLD_SECONDS, ease: "easeOut" }}
           />
-          <div className="pointer-events-none absolute h-[min(56vw,22rem)] w-[min(56vw,22rem)] rounded-full border border-parchment/[0.07]" />
+          <div className="pointer-events-none absolute h-[min(66vw,25rem)] w-[min(66vw,25rem)] rounded-full border border-parchment/[0.06]" />
           <motion.div
             aria-hidden="true"
             className="pointer-events-none absolute h-56 w-56 rounded-full bg-gold/[0.07] blur-3xl sm:h-72 sm:w-72"
@@ -101,21 +94,13 @@ export const IntroAnimation = () => {
               transition={{ duration: REVEAL_SECONDS + HOLD_SECONDS, ease: "easeOut" }}
             />
             <motion.div
-              className="h-24 w-24 overflow-hidden rounded-full border border-gold/80 shadow-[0_0_0_7px_hsl(var(--ink)),0_0_0_8px_hsl(var(--gold)/0.22),0_12px_40px_hsl(var(--gold)/0.12)] sm:h-28 sm:w-28"
+              className="h-32 w-32 overflow-hidden rounded-full border border-gold/70 shadow-[0_0_0_6px_hsl(var(--ink)),0_0_0_7px_hsl(var(--gold)/0.18),0_18px_60px_hsl(var(--gold)/0.16)] sm:h-36 sm:w-36"
               initial={{ opacity: 0, scale: 0.78 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: REVEAL_SECONDS, ease: [0.16, 1, 0.3, 1] }}
             >
               <Image src="/images/brand/ra-homes-logo.jpg" alt="Rahome and Properties" width={1254} height={1254} className="h-full w-full object-cover" priority />
             </motion.div>
-            <motion.p
-              className="mt-6 text-center font-sans text-xs font-semibold uppercase tracking-[0.28em] text-parchment sm:text-sm"
-              initial={{ opacity: 0, y: 7 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Rahome and Properties
-            </motion.p>
           </motion.div>
         </motion.div>
       )}

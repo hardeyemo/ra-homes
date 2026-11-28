@@ -18,7 +18,6 @@ export function PropertyBrowseSections({ properties, page, totalPages, totalProp
     <div className="container">
       <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-sage">{selectedState ? `Find your place in ${selectedState.replace(/ State$/, "")}` : "Find your place in Lagos, Ogun, and Ilorin"}</p>
           <h2 className="font-display text-2xl text-ink sm:text-3xl">Homes and land worth exploring</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/60">Browse verified homes, land, and commercial spaces from the Rahome and Properties team.</p>
         </div>
