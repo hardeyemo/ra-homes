@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -8,7 +8,7 @@ import { REGIONS } from "@/lib/constants";
 const REGION_IMAGES: Record<string, { src: string; alt: string }> = {
   "Lagos State": { src: "/images/regions/lagos-house.jpg", alt: "Modern two-storey house exterior" },
   "Kwara State": { src: "/images/regions/ilorin-house.jpg", alt: "Contemporary family house with a lawn" },
-  "Ogun State": { src: "/images/regions/ogun-house.jpg", alt: "Modern white house with a landscaped yard" },
+  "Ogun State": { src: "/images/regions/ogun-local.jpg", alt: "View across Ogun State from a local rooftop" },
 };
 const DISPLAY_REGIONS = [...REGIONS].sort((a, b) => {
   const displayOrder = ["Kwara State", "Lagos State", "Ogun State"];
@@ -62,7 +62,7 @@ export function RegionSelectionPanel({ selectedState }: { selectedState?: string
               className={`group overflow-hidden rounded-xl border text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 ${active ? "border-sage ring-2 ring-sage/25" : "border-line hover:border-sage/50"}`}
             >
               <span className="relative block h-[72px] overflow-hidden bg-parchment sm:h-[84px]">
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover object-center transition duration-500 group-hover:scale-[1.03]" />
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className={`object-cover transition duration-500 group-hover:scale-[1.03] ${region.state === "Ogun State" ? "object-[center_78%]" : "object-center"}`} />
               </span>
               <span className="flex h-[46px] items-center gap-2 bg-white px-2">
                 <span className="min-w-0 flex-1">
@@ -89,3 +89,5 @@ export function RegionSelectionPanel({ selectedState }: { selectedState?: string
     </section>
   );
 }
+
+
