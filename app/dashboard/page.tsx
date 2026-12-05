@@ -7,7 +7,7 @@ import { PropertyQuickActions } from "@/components/dashboard/PropertyQuickAction
 import { formatPrice } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, ClipboardList, MessageSquare } from "lucide-react";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 8;
 
 async function getCurrentAgentAndListings(page: number) {
   const session = await getServerSession(authOptions);
@@ -184,3 +184,4 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
     </div>
   );
 }
+

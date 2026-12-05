@@ -11,7 +11,7 @@ import type { Property, PropertyFilters as FiltersType } from "@/types/property"
 import { trackEvent } from "@/lib/analytics";
 
 const MAX_PRICE = 100_000_000;
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 const SORT_OPTIONS = [
   { value: "manual", label: "Featured order" },
   { value: "newest", label: "Newest listings" },
@@ -285,3 +285,4 @@ export default function PropertiesPage() {
     </div>
   );
 }
+
