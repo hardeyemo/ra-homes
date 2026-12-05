@@ -108,23 +108,6 @@ export const Navbar = () => {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
-      <div className="hidden border-b border-parchment/10 bg-ink text-parchment lg:block">
-        <div className="container flex items-center justify-between py-2 text-[10px] font-mono uppercase tracking-[0.16em]">
-          <div className="flex items-center gap-4">
-            <a
-              href={whatsappLink("Hello Rahome and Properties, I'd like to know more about your listings.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 hover:text-gold transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Us</span>
-            </a>
-          </div>
-          <span className="hidden md:inline">Licensed Real Estate Brokerage · Ilorin, Kwara State</span>
-        </div>
-      </div>
-
       <nav
         className={`border-b border-line/80 bg-surface/90 backdrop-blur-xl transition-all duration-300 ${
           isScrolled ? "shadow-lg shadow-ink/5" : ""
