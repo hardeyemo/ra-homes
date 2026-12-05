@@ -41,7 +41,7 @@ const realEstateAgentJsonLd = {
 };
 
 export const revalidate = 60;
-const HOMEPAGE_PROPERTY_PAGE_SIZE = 8;
+const HOMEPAGE_PROPERTY_PAGE_SIZE = 9;
 
 async function getHomepageProperties(requestedPage: number, selectedState?: string): Promise<{ properties: Property[]; page: number; totalPages: number; totalProperties: number }> {
   try {

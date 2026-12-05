@@ -113,7 +113,7 @@ export function CookieNotice() {
   return (
     <aside
       aria-label="Cookie preferences"
-      className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl border border-gold/30 bg-ink p-5 text-parchment shadow-2xl sm:inset-x-5 sm:bottom-5 sm:p-6"
+      className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-gold/30 bg-ink p-5 text-parchment shadow-2xl sm:inset-x-5 sm:bottom-5 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-describedby="cookie-notice-copy"
@@ -121,9 +121,9 @@ export function CookieNotice() {
       <div className="flex items-start gap-3">
         <Cookie className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
         <div>
-          <h2 className="font-display text-xl">Your cookie choices</h2>
+          <h2 className="font-display text-xl">Can we use cookies?</h2>
           <p id="cookie-notice-copy" className="mt-1.5 text-sm leading-6 text-parchment/70">
-            Essential cookies keep the site and account sessions working. With your permission, we use Google Analytics to understand property views and searches. Read our{" "}
+            Essential cookies keep the site and account sessions working. Choose yes to allow analytics cookies that help us understand property views and searches, or no to use essential cookies only. Read our{" "}
             <Link href="/terms-and-conditions#privacy" className="text-gold underline underline-offset-4 hover:text-parchment">privacy and cookie information</Link>.
           </p>
         </div>
@@ -149,14 +149,13 @@ export function CookieNotice() {
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
         {!settingsOpen ? (
           <>
-            <button type="button" onClick={() => savePreferences(true, true)} className="border border-gold bg-gold px-4 py-2.5 text-sm font-semibold text-ink hover:bg-gold-light">Accept All</button>
-            <button type="button" onClick={() => savePreferences(false, false)} className="border border-parchment/35 px-4 py-2.5 text-sm font-semibold text-parchment hover:bg-parchment/10">Reject Non-Essential</button>
-            <button type="button" onClick={() => setSettingsOpen(true)} className="border border-parchment/35 px-4 py-2.5 text-sm font-semibold text-parchment hover:bg-parchment/10">Cookie Settings</button>
+            <button type="button" onClick={() => savePreferences(true, false)} className="rounded-lg border border-gold bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-light">Yes, allow analytics</button>
+            <button type="button" onClick={() => savePreferences(false, false)} className="rounded-lg border border-parchment/35 px-5 py-2.5 text-sm font-semibold text-parchment transition-colors hover:bg-parchment/10">No, essential only</button>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => savePreferences(analytics, advertising)} className="border border-gold bg-gold px-4 py-2.5 text-sm font-semibold text-ink hover:bg-gold-light">Save choices</button>
-            <button type="button" onClick={() => setSettingsOpen(false)} className="border border-parchment/35 px-4 py-2.5 text-sm font-semibold text-parchment hover:bg-parchment/10">Back</button>
+            <button type="button" onClick={() => savePreferences(analytics, advertising)} className="rounded-lg border border-gold bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-light">Save choices</button>
+            <button type="button" onClick={() => setSettingsOpen(false)} className="rounded-lg border border-parchment/35 px-5 py-2.5 text-sm font-semibold text-parchment transition-colors hover:bg-parchment/10">Back</button>
           </>
         )}
       </div>
