@@ -9,6 +9,7 @@ import { logActivity } from "@/lib/activityLog";
 import { PUBLIC_PROPERTY_STATUSES } from "@/lib/constants";
 import { textOnlyPattern } from "@/lib/inputValidation";
 import { propertyCardSelect } from "@/lib/propertyCardSelect";
+import { curatePropertyOrder } from "@/lib/curatedPropertyOrder";
 import { isSupportedPropertyVideoUrl } from "@/lib/videoUrl";
 
 const landSizePattern = /^\d[\d,]*(?:\.\d+)?\s*(?:sq\.?\s*(?:ft\.?|m(?:eters?)?\.?|metres?\.?)|sqft|sqm|plots?)$/i;
@@ -99,14 +100,27 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const curateTail = sort === "manual" && page > 1;
     const [properties, total] = await Promise.all([
-      prisma.property.findMany({
-        where,
-        orderBy,
-        take: limit,
-        skip: (page - 1) * limit,
-        select: propertyCardSelect,
-      }),
+      (async () => {
+        if (curateTail) {
+          const orderedListings = await prisma.property.findMany({
+            where,
+            orderBy,
+            select: { ...propertyCardSelect, displayOrder: true, views: true },
+          });
+          return curatePropertyOrder(orderedListings, limit)
+            .slice((page - 1) * limit, page * limit)
+            .map(({ displayOrder: _displayOrder, views: _views, ...property }) => property);
+        }
+        return prisma.property.findMany({
+          where,
+          orderBy,
+          take: limit,
+          skip: (page - 1) * limit,
+          select: propertyCardSelect,
+        });
+      })(),
       prisma.property.count({ where }),
     ]);
 

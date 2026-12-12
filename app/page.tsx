@@ -5,6 +5,7 @@ import { PropertyBrowseSections } from "@/components/property/PropertyBrowseSect
 import { RegionSelectionPanel } from "@/components/property/RegionSelectionPanel";
 import { prisma } from "@/lib/prisma";
 import { propertyCardSelect } from "@/lib/propertyCardSelect";
+import { curatePropertyOrder } from "@/lib/curatedPropertyOrder";
 import type { Property } from "@/types/property";
 import {
   AGENCY_EMAIL,
@@ -49,7 +50,15 @@ async function getHomepageProperties(requestedPage: number, selectedState?: stri
     const total = await prisma.property.count({ where });
     const totalPages = Math.max(1, Math.ceil(total / HOMEPAGE_PROPERTY_PAGE_SIZE));
     const page = Math.min(Math.max(requestedPage, 1), totalPages);
-    const properties = await prisma.property.findMany({ where, orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }], skip: (page - 1) * HOMEPAGE_PROPERTY_PAGE_SIZE, take: HOMEPAGE_PROPERTY_PAGE_SIZE, select: propertyCardSelect });
+    const properties = page > 1
+      ? curatePropertyOrder(await prisma.property.findMany({
+        where,
+        orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }],
+        select: { ...propertyCardSelect, displayOrder: true, views: true },
+      }), HOMEPAGE_PROPERTY_PAGE_SIZE)
+        .slice((page - 1) * HOMEPAGE_PROPERTY_PAGE_SIZE, page * HOMEPAGE_PROPERTY_PAGE_SIZE)
+        .map(({ displayOrder: _displayOrder, views: _views, ...property }) => property)
+      : await prisma.property.findMany({ where, orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }], skip: 0, take: HOMEPAGE_PROPERTY_PAGE_SIZE, select: propertyCardSelect });
     return { properties: JSON.parse(JSON.stringify(properties)), page, totalPages, totalProperties: total };
   } catch {
     return { properties: [], page: 1, totalPages: 1, totalProperties: 0 };
